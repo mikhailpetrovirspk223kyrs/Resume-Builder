@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resume Builder — Создание красивого резюме на основе формы</title>
+  <meta name="description" content="Веб-приложение: создание красивого резюме из формы, шаблоны, предпросмотр, экспорт в PDF." />
+
+  <!-- CSS-фреймворк: Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Иконки (опционально) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Наши стили -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="app-bg">
+  <!-- Верхняя панель -->
+  <header class="container-fluid py-3 sticky-top app-topbar">
+    <div class="container d-flex flex-wrap gap-2 align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <div class="app-logo"></div>
+        <div>
+          <div class="fw-bold">Resume Builder</div>
+          <div class="text-white-50 small">Создание красивого резюме на основе формы • шаблоны • PDF</div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center justify-content-end">
+        <span class="badge rounded-pill app-badge" id="statusBadge">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>
+          <span id="statusText">Заполните ФИО и Email</span>
+        </span>
+
+        <button class="btn btn-outline-light btn-sm" id="btnSample" type="button">
+          <i class="bi bi-lightning-charge"></i> Пример
+        </button>
+
+        <button class="btn btn-outline-light btn-sm" id="btnPrint" type="button">
+          <i class="bi bi-printer"></i> Печать
+        </button>
+
+        <button class="btn btn-primary btn-sm" id="btnPdf" type="button" disabled>
+          <i class="bi bi-file-earmark-arrow-down"></i> PDF
+        </button>
+
+        <button class="btn btn-outline-danger btn-sm" id="btnReset" type="button">
+          <i class="bi bi-trash3"></i> Сброс
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container my-3">
+    <div class="row g-3 align-items-start">
+      <!-- Левая колонка: форма -->
+      <section class="col-12 col-lg-5">
+        <div class="card app-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h5 class="mb-0">Конструктор</h5>
+              <span class="text-white-50 small">Автосохранение: включено</span>
+            </div>
+
+            <!-- Шаблоны -->
+            <div class="mb-3">
+              <label class="form-label text-white-75">Шаблон резюме</label>
+              <div class="row g-2" id="templateGrid"></div>
+            </div>
+
+            <!-- Навигация по разделам -->
+            <ul class="nav nav-pills gap-2 mb-3" id="formTabs" role="tablist">
+              <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabPersonal" type="button" role="tab">Личные</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabSkills" type="button" role="tab">Навыки</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabExp" type="button" role="tab">Опыт</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabEdu" type="button" role="tab">Образование</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabProj" type="button" role="tab">Проекты</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabExtra" type="button" role="tab">Доп.</button></li>
+            </ul>
+
+            <div class="tab-content">
+              <!-- ЛИЧНЫЕ -->
+              <div class="tab-pane fade show active" id="tabPersonal" role="tabpanel">
+                <div class="row g-2">
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">ФИО <span class="text-danger">*</span></label>
+                    <input class="form-control app-input" id="fullName" placeholder="Напр.: Иванов Иван Иванович">
+                    <div class="invalid-feedback" id="errFullName">Введите ФИО (минимум 2 символа).</div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Должность</label>
+                    <input class="form-control app-input" id="headline" list="headlineList" placeholder="Напр.: Frontend Developer">
+                    <datalist id="headlineList">
+                      <option value="Frontend Developer"></option>
+                      <option value="Backend Developer"></option>
+                      <option value="Full-stack Developer"></option>
+                      <option value="Web Developer"></option>
+                      <option value="UI/UX Designer"></option>
+                      <option value="QA Engineer"></option>
+                      <option value="Product Manager"></option>
+                      <option value="Data Analyst"></option>
+                    </datalist>
+                    <div class="form-text text-white-50">Можно выбрать из списка или написать своё.</div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Email <span class="text-danger">*</span></label>
+                    <input class="form-control app-input" id="email" placeholder="name@example.ru">
+                    <div class="invalid-feedback" id="errEmail">Введите корректный email.</div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Телефон</label>
+                    <input class="form-control app-input" id="phone" placeholder="+7 (999) 123-45-67">
+                    <div class="form-text text-white-50">Формат РФ (не обязательно).</div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Город</label>
+                    <input class="form-control app-input" id="location" list="ruCities" placeholder="Москва / Санкт-Петербург / ...">
+                    <datalist id="ruCities">
+                      <option value="Москва"></option>
+                      <option value="Санкт-Петербург"></option>
+                      <option value="Новосибирск"></option>
+                      <option value="Екатеринбург"></option>
+                      <option value="Казань"></option>
+                      <option value="Нижний Новгород"></option>
+                      <option value="Самара"></option>
+                      <option value="Ростов-на-Дону"></option>
+                      <option value="Краснодар"></option>
+                      <option value="Уфа"></option>
+                      <option value="Красноярск"></option>
+                      <option value="Воронеж"></option>
+                      <option value="Пермь"></option>
+                      <option value="Волгоград"></option>
+                      <option value="Саратов"></option>
+                    </datalist>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Формат работы</label>
+                    <select class="form-select app-input" id="workFormat">
+                      <option value="">—</option>
+                      <option value="Офис">Офис</option>
+                      <option value="Гибрид">Гибрид</option>
+                      <option value="Удаленно">Удаленно</option>
+                      <option value="Проектная">Проектная</option>
+                      <option value="Стажировка">Стажировка</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <label class="form-label text-white-75">Summary (2–4 предложения)</label>
+                  <textarea class="form-control app-input" id="summary" rows="4" placeholder="Чем сильны, какие задачи решаете, 1–2 результата в цифрах."></textarea>
+                </div>
+
+                <div class="row g-2 mt-1">
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">GitHub</label>
+                    <input class="form-control app-input" id="github" placeholder="https://github.com/username">
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Портфолио / LinkedIn</label>
+                    <input class="form-control app-input" id="portfolio" placeholder="https://...">
+                  </div>
+                </div>
+              </div>
+
+              <!-- НАВЫКИ -->
+              <div class="tab-pane fade" id="tabSkills" role="tabpanel">
+                <label class="form-label text-white-75">Навыки (Enter чтобы добавить)</label>
+                <input class="form-control app-input" id="skillInput" list="skillsList" placeholder="JavaScript, React, HTML...">
+                <datalist id="skillsList">
+                  <option value="HTML"></option>
+                  <option value="CSS"></option>
+                  <option value="JavaScript"></option>
+                  <option value="TypeScript"></option>
+                  <option value="React"></option>
+                  <option value="Vue"></option>
+                  <option value="Node.js"></option>
+                  <option value="Express"></option>
+                  <option value="REST API"></option>
+                  <option value="Git"></option>
+                  <option value="SQL"></option>
+                  <option value="Docker"></option>
+                  <option value="Linux"></option>
+                  <option value="Figma"></option>
+                  <option value="Укажите свои для других профессий"></option>
+                </datalist>
+
+                <div class="mt-2" id="skillsChips"></div>
+
+                <div class="row g-2 mt-3">
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Английский</label>
+                    <select class="form-select app-input" id="english">
+                      <option value="">—</option>
+                      <option value="A1 (Beginner)">A1 (Beginner)</option>
+                      <option value="A2 (Elementary)">A2 (Elementary)</option>
+                      <option value="B1 (Intermediate)">B1 (Intermediate)</option>
+                      <option value="B2 (Upper-Intermediate)">B2 (Upper-Intermediate)</option>
+                      <option value="C1 (Advanced)">C1 (Advanced)</option>
+                      <option value="C2 (Proficiency)">C2 (Proficiency)</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Ключевые слова</label>
+                    <input class="form-control app-input" id="keywords" placeholder="SPA, UI/UX, Performance...">
+                  </div>
+                </div>
+              </div>
+
+              <!-- ОПЫТ -->
+              <div class="tab-pane fade" id="tabExp" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="text-white-75">Опыт работы</div>
+                  <button class="btn btn-outline-light btn-sm" id="btnAddExp" type="button">
+                    <i class="bi bi-plus-lg"></i> Добавить
+                  </button>
+                </div>
+                <div class="mt-2" id="expList"></div>
+              </div>
+
+              <!-- ОБРАЗОВАНИЕ -->
+              <div class="tab-pane fade" id="tabEdu" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="text-white-75">Образование</div>
+                  <button class="btn btn-outline-light btn-sm" id="btnAddEdu" type="button">
+                    <i class="bi bi-plus-lg"></i> Добавить
+                  </button>
+                </div>
+                <div class="mt-2" id="eduList"></div>
+              </div>
+
+              <!-- ПРОЕКТЫ -->
+              <div class="tab-pane fade" id="tabProj" role="tabpanel">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="text-white-75">Проекты</div>
+                  <button class="btn btn-outline-light btn-sm" id="btnAddProj" type="button">
+                    <i class="bi bi-plus-lg"></i> Добавить
+                  </button>
+                </div>
+                <div class="mt-2" id="projList"></div>
+              </div>
+
+              <!-- ДОП -->
+              <div class="tab-pane fade" id="tabExtra" role="tabpanel">
+                <div class="row g-2">
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Сертификаты (каждый с новой строки)</label>
+                    <textarea class="form-control app-input" id="certs" rows="5" placeholder="• Название — организация — год"></textarea>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label text-white-75">Достижения (каждый с новой строки)</label>
+                    <textarea class="form-control app-input" id="achievements" rows="5" placeholder="• Достижение..."></textarea>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <label class="form-label text-white-75">О себе / Интересы</label>
+                  <textarea class="form-control app-input" id="about" rows="3" placeholder="Коротко, 2–3 строки."></textarea>
+                </div>
+              </div>
+            </div><!-- tab-content -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Правая колонка: предпросмотр -->
+      <section class="col-12 col-lg-7">
+        <div class="card app-card">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h5 class="mb-0">Предпросмотр</h5>
+              <span class="text-white-50 small">Экспортируется именно этот вид</span>
+            </div>
+
+            <div class="paper" id="paper">
+              <div id="paperRoot"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- JS: Bootstrap (для табов) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- PDF экспорт -->
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+
+  <!-- Наш JS -->
+  <script src="js/app.js"></script>
+</body>
+</html>
